@@ -73,12 +73,12 @@ class ParseReviewViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(aiEnabled: Boolean = true) = ParseReviewViewModel(
+    private fun createViewModel(aiEnabled: Boolean = true, premium: Boolean = aiEnabled) = ParseReviewViewModel(
         parseCaptureUseCase = ParseCaptureUseCase(
             taskParser = llm,
             ruleBasedParser = ruleBasedParser,
             isLLMEnabled = { aiEnabled },
-            isPremium = { aiEnabled },
+            isPremium = { premium },
         ),
         createTaskUseCase = CreateTaskUseCase(taskRepository),
         createNoteUseCase = CreateNoteUseCase(noteRepository),
@@ -108,17 +108,18 @@ class ParseReviewViewModelTest {
 
     @Test
     fun aiDisabledFillsFieldsFromRuleParserOnly() = runTest {
-        val expected = ruleTask(shortText)
-        val viewModel = createViewModel(aiEnabled = false)
+        // Premium on and text complex enough for enhancement, so only the AI setting stops the model.
+        val expected = ruleTask(taskText)
+        val viewModel = createViewModel(aiEnabled = false, premium = true)
 
-        viewModel.parseCapture(shortText)
+        viewModel.parseCapture(taskText)
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
         assertFalse(state.isLoading)
         assertFalse(state.isEnhancing)
         assertEquals(CaptureType.TASK, state.captureType)
-        assertEquals(shortText, state.originalText)
+        assertEquals(taskText, state.originalText)
         assertEquals(expected, state.parsedTask)
         assertEquals(expected.title, state.editedTitle)
         assertEquals(expected.dueDate, state.editedDueDate)
