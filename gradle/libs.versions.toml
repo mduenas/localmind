@@ -14,6 +14,7 @@ composeMultiplatform = "1.10.0"
 junit = "4.13.2"
 koin = "4.1.1"
 kotlin = "2.3.0"
+kotlinx-coroutines = "1.10.2"
 kotlinx-datetime = "0.7.1"
 kotlinx-serialization = "1.7.3"
 material3 = "1.10.0-alpha05"
@@ -84,6 +85,7 @@ androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", versi
 billing-client = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
 
 # Testing
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 [plugins]
