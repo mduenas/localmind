@@ -13,7 +13,12 @@ class GetCalendarItemsUseCase(
     private val taskRepository: TaskRepository,
     private val noteRepository: NoteRepository,
 ) {
-    operator fun invoke(start: LocalDate, end: LocalDate): Flow<Map<LocalDate, List<CalendarItem>>> {
+    /** Notes are grouped by their creation date in [timeZone] (the device zone unless a caller passes one). */
+    operator fun invoke(
+        start: LocalDate,
+        end: LocalDate,
+        timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    ): Flow<Map<LocalDate, List<CalendarItem>>> {
         return combine(
             taskRepository.getTasksByDateRange(start, end),
             noteRepository.getNotesByDateRange(start, end),
@@ -24,9 +29,8 @@ class GetCalendarItemsUseCase(
                     map.getOrPut(date) { mutableListOf() }.add(CalendarItem.TaskItem(task))
                 }
             }
-            val tz = TimeZone.currentSystemDefault()
             notes.forEach { note ->
-                val noteDate = note.createdAt.toLocalDateTime(tz).date
+                val noteDate = note.createdAt.toLocalDateTime(timeZone).date
                 map.getOrPut(noteDate) { mutableListOf() }.add(CalendarItem.NoteItem(note))
             }
             map.mapValues { (_, v) -> v.toList() }
